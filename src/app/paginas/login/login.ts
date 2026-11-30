@@ -22,6 +22,7 @@ export class Login {
   erro = signal('');
   carregando = signal(false);
   sucesso = signal(false);
+  emailEnviado = signal(false);
 
   alternarSenha() {
     this.mostrarSenha.update((valor) => !valor);
@@ -34,6 +35,7 @@ export class Login {
     }
     this.erro.set('');
     this.sucesso.set(false);
+    this.emailEnviado.set(false);
     this.carregando.set(true);
     try {
       await this.autenticacao.entrar(this.email.trim(), this.senha);
@@ -44,6 +46,31 @@ export class Login {
           ? 'Este e-mail não está autorizado. Fale com a coordenação do projeto.'
           : 'E-mail ou senha incorretos. Confira ou use Esqueci minha senha.',
       );
+    } finally {
+      this.carregando.set(false);
+    }
+  }
+
+  async esqueciSenha() {
+    if (!this.email.trim()) {
+      this.erro.set('Digite seu e-mail para recuperar a senha.');
+      this.emailEnviado.set(false);
+      return;
+    }
+    this.erro.set('');
+    this.emailEnviado.set(false);
+    this.carregando.set(true);
+    try {
+      await this.autenticacao.recuperarSenha(this.email.trim());
+      this.emailEnviado.set(true);
+    } catch (e) {
+      const codigo = (e as { code?: string })?.code ?? '';
+      const mensagens: Record<string, string> = {
+        'auth/user-not-found': 'Não encontramos uma conta com esse e-mail.',
+        'auth/invalid-email': 'E-mail inválido. Confira o endereço digitado.',
+        'auth/network-request-failed': 'Sem conexão com a internet. Tente de novo.',
+      };
+      this.erro.set(mensagens[codigo] ?? 'Não foi possível enviar o e-mail. Tente de novo.');
     } finally {
       this.carregando.set(false);
     }

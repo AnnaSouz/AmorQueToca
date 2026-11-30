@@ -11,7 +11,7 @@ Hoje as matrículas, a frequência e o empréstimo de instrumentos não são reg
 ## Funcionalidades
 
 Login da equipe com Firebase Authentication, com mensagem de erro genérica
- Tela inicial com a turma do dia e atalhos (protegida por login)
+ Tela inicial com a turma do dia, atalhos e contagem de alunos em risco de evasão (protegida por login)
  Chamada com toque para marcar faltas e contadores de presentes e faltas
  Gravação da chamada no Firestore, com suporte offline e sem duplicar registros do mesmo dia
  Regra de alerta para alunos com 3 faltas consecutivas (`EvasaoService`, com testes)
@@ -46,9 +46,7 @@ Requisitos: Node.js 24 e npm.
 npm install
 ng serve
 ```
-Para entrar utilize a conta teste: 
-E-mail: pauo.teste@exemplo.com
-Senha: TestandoAqui
+As credenciais de teste não são publicadas neste repositório; solicite-as à coordenação do projeto.
 
 Depois, abra `http://localhost:4200`.
 

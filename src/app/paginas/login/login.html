@@ -26,8 +26,8 @@
       <p class="erro" role="alert">{{ erro() }}</p>
     }
 
-    @if (sucesso()) {
-      <p class="sucesso" role="status">✓ Login feito com sucesso.</p>
+    @if (emailEnviado()) {
+      <p class="sucesso" role="status">✓ Enviamos um link para redefinir sua senha.</p>
     }
 
     <button mat-flat-button type="submit" class="entrar" [disabled]="carregando()">
@@ -35,7 +35,7 @@
     </button>
   </form>
 
-  <button mat-button type="button" class="esqueci">Esqueci minha senha</button>
+  <button mat-button type="button" class="esqueci" [disabled]="carregando()" (click)="esqueciSenha()">Esqueci minha senha</button>
   <p class="cadastro">
     Ainda não tem conta?
     <a mat-button routerLink="/cadastro">Criar conta</a>
