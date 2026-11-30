@@ -5,12 +5,25 @@
     <button mat-button type="button" aria-label="Sair da conta" (click)="sair()">Sair</button>
   </header>
 
+  @if (servicoTurma.turmas.length > 1) {
+    <section class="secao">
+      <mat-form-field appearance="outline" class="campo-turma">
+        <mat-label>Turma</mat-label>
+        <mat-select [value]="turma()" (selectionChange)="selecionarTurma($event.value)">
+          @for (t of servicoTurma.turmas; track t.id) {
+            <mat-option [value]="t">{{ t.nome }} · {{ t.horario }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </section>
+  }
+
   <section class="secao" aria-labelledby="titulo-hoje">
     <h2 id="titulo-hoje">Hoje</h2>
     <mat-card appearance="outlined" class="turma">
       <mat-card-content>
-        <p class="turma-nome">{{ turma.nome }}</p>
-        <p class="turma-detalhes">{{ turma.horario }} · {{ alunos().length }} {{ alunos().length === 1 ? 'aluno' : 'alunos' }}</p>
+        <p class="turma-nome">{{ turma().nome }}</p>
+        <p class="turma-detalhes">{{ turma().horario }} · {{ alunos().length }} {{ alunos().length === 1 ? 'aluno' : 'alunos' }}</p>
       </mat-card-content>
       <mat-card-actions>
         <button mat-flat-button type="button" class="principal" (click)="fazerChamada()">Fazer chamada</button>
@@ -26,25 +39,12 @@
         mat-stroked-button
         type="button"
         class="bloco"
-        [attr.aria-label]="'Quem está faltando: ' + alunosEmRisco + ' alunos em risco'"
+        [attr.aria-label]="'Quem está faltando: ' + alunosEmRisco() + ' alunos em risco'"
       >
         <span class="bloco-conteudo">
           <span class="bloco-titulo">Quem está faltando</span>
-          <span class="indicador-numero">{{ alunosEmRisco }}</span>
+          <span class="indicador-numero">{{ alunosEmRisco() }}</span>
           <span class="indicador-rotulo">alunos em risco</span>
-        </span>
-      </button>
-
-      <button
-        mat-stroked-button
-        type="button"
-        class="bloco"
-        [attr.aria-label]="'Instrumentos: ' + instrumentosEmprestados + ' de ' + instrumentosTotal + ' emprestados'"
-      >
-        <span class="bloco-conteudo">
-          <span class="bloco-titulo">Instrumentos</span>
-          <span class="indicador-numero">{{ instrumentosEmprestados }}</span>
-          <span class="indicador-rotulo">de {{ instrumentosTotal }} emprestados</span>
         </span>
       </button>
     </div>

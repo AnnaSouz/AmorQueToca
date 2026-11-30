@@ -10,3 +10,6 @@ export const TURMA_ATUAL: Turma = {
   nome: 'Violão Iniciante',
   horario: 'Sábado, 9h',
 };
+
+/** Lista de turmas disponíveis. Acrescente novas turmas aqui para habilitar a seleção. */
+export const TURMAS: Turma[] = [TURMA_ATUAL];

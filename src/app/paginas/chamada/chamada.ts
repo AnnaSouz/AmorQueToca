@@ -1,11 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { Aluno } from '../../modelos/aluno';
-import { TURMA_ATUAL } from '../../modelos/turma';
 import { RepositorioAlunos } from '../../repositorios/repositorio-alunos';
 import { RegistroChamada } from '../../servicos/registro-chamada';
+import { ServicoTurma } from '../../servicos/servico-turma';
 
 @Component({
   selector: 'app-chamada',
@@ -17,9 +16,14 @@ export class Chamada {
   private roteador = inject(Router);
   private registroChamada = inject(RegistroChamada);
   private repositorioAlunos = inject(RepositorioAlunos);
+  readonly servicoTurma = inject(ServicoTurma);
 
-  turma = TURMA_ATUAL;
-  alunos = toSignal(this.repositorioAlunos.observarAtivos(this.turma.id), { initialValue: [] as Aluno[] });
+  turma = this.servicoTurma.turmaAtual;
+  alunos = signal<Aluno[]>([]);
+
+  constructor() {
+    this.repositorioAlunos.observarAtivos(this.turma().id).subscribe((lista) => this.alunos.set(lista));
+  }
 
   faltas = signal<Set<string>>(new Set());
   mensagem = signal('');
@@ -50,7 +54,7 @@ export class Chamada {
   async salvar() {
     this.mensagem.set('');
     this.erro.set('');
-    const gravacao = this.registroChamada.salvar(this.turma.id, this.alunos(), this.faltas());
+    const gravacao = this.registroChamada.salvar(this.turma().id, this.alunos(), this.faltas());
 
     if (navigator.onLine) {
       try {
@@ -60,7 +64,6 @@ export class Chamada {
         this.erro.set('Não foi possível salvar a chamada. Tente de novo.');
       }
     } else {
-     
       gravacao.catch(() => this.erro.set('Não foi possível salvar a chamada. Tente de novo.'));
       this.mensagem.set('Chamada salva. Será enviada quando houver internet.');
     }

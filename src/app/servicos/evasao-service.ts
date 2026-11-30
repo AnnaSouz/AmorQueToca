@@ -16,4 +16,21 @@ export class EvasaoService {
       recentes.every((presenca) => presenca.status === 'falta')
     );
   }
+
+  // Conta quantos alunos, dentre as presenças informadas, estão em risco de evasão.
+  contarAlunosEmRisco(presencas: Presenca[]): number {
+    const porAluno = new Map<string, Presenca[]>();
+    for (const presenca of presencas) {
+      const historico = porAluno.get(presenca.alunoId) ?? [];
+      historico.push(presenca);
+      porAluno.set(presenca.alunoId, historico);
+    }
+    let total = 0;
+    for (const historico of porAluno.values()) {
+      if (this.estaEmRisco(historico)) {
+        total++;
+      }
+    }
+    return total;
+  }
 }

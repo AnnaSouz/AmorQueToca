@@ -17,9 +17,22 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
-    // Demais coleções (presencas etc.): só usuários autorizados.
-    match /{colecao}/{documento=**} {
-      allow read, write: if colecao != 'emailsAutorizados' && autorizado();
+    // Turmas e seus alunos: só usuários autorizados.
+    match /turmas/{turmaId} {
+      allow read, write: if autorizado();
+      match /alunos/{alunoId} {
+        allow read, write: if autorizado();
+      }
+    }
+
+    // Presenças: só usuários autorizados.
+    match /presencas/{presencaId} {
+      allow read, write: if autorizado();
+    }
+
+    // Qualquer outra coleção fica bloqueada por padrão.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

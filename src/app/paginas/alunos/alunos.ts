@@ -1,13 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Aluno } from '../../modelos/aluno';
-import { TURMA_ATUAL } from '../../modelos/turma';
 import { RepositorioAlunos } from '../../repositorios/repositorio-alunos';
+import { ServicoTurma } from '../../servicos/servico-turma';
 
 function normalizar(nome: string) {
   return nome.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -22,9 +21,15 @@ function normalizar(nome: string) {
 export class Alunos {
   private roteador = inject(Router);
   private repositorio = inject(RepositorioAlunos);
+  readonly servicoTurma = inject(ServicoTurma);
 
-  turma = TURMA_ATUAL;
-  alunos = toSignal(this.repositorio.observarAtivos(this.turma.id), { initialValue: [] as Aluno[] });
+  turma = this.servicoTurma.turmaAtual;
+  alunos = signal<Aluno[]>([]);
+
+  constructor() {
+    // Carrega os alunos da turma selecionada (emissão síncrona quando possível).
+    this.repositorio.observarAtivos(this.turma().id).subscribe((lista) => this.alunos.set(lista));
+  }
 
   novoNome = '';
   nomeEditado = '';
@@ -75,7 +80,7 @@ export class Alunos {
       return;
     }
     this.novoNome = '';
-    await this.gravar(this.repositorio.adicionar(this.turma.id, nome), `${nome} foi adicionado(a).`);
+    await this.gravar(this.repositorio.adicionar(this.turma().id, nome), `${nome} foi adicionado(a).`);
   }
 
   editar(aluno: Aluno) {
@@ -100,7 +105,7 @@ export class Alunos {
     if (nome === aluno.nome) {
       return;
     }
-    await this.gravar(this.repositorio.renomear(this.turma.id, aluno.id, nome), 'Nome atualizado.');
+    await this.gravar(this.repositorio.renomear(this.turma().id, aluno.id, nome), 'Nome atualizado.');
   }
 
   pedirRemocao(aluno: Aluno) {
@@ -116,7 +121,7 @@ export class Alunos {
   async confirmarRemocao(aluno: Aluno) {
     this.limparAvisos();
     this.removendoId.set(null);
-    await this.gravar(this.repositorio.remover(this.turma.id, aluno.id), `${aluno.nome} saiu da lista.`);
+    await this.gravar(this.repositorio.remover(this.turma().id, aluno.id), `${aluno.nome} saiu da lista.`);
   }
 
   voltar() {
